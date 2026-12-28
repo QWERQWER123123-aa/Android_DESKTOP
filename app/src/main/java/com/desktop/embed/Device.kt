@@ -128,6 +128,9 @@ internal class DesktopPrefs(context: Context) {
         ClockPosition.entries.getOrElse(get("clockPosition")) { ClockPosition.CENTER },
         ClockFont.entries.getOrElse(get("clockFont")) { ClockFont.LIGHT }
     )
+    // New installs (and upgrades without these keys) apply the app wallpaper to both scopes.
+    fun wallpaperOnHome() = get("wallpaperHome", 1) != 0
+    fun wallpaperOnBackground() = get("wallpaperBackground", 1) != 0
 
     fun pins(apps: List<App>): List<String> {
         val installed = apps.map { it.id }.toSet()

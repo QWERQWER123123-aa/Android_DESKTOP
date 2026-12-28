@@ -118,11 +118,22 @@ internal class DesktopUi(val host: DesktopActivity) {
     }
 
     fun updateShade() {
+        val home = host.page == Page.HOME
+        val applied = if (home) prefs.wallpaperOnHome() else prefs.wallpaperOnBackground()
+        // A scope with the app wallpaper switched off is fully transparent, showing system wallpaper.
+        if (!applied) {
+            wallpaper.visibility = View.GONE
+            shade.visibility = View.GONE
+            shade.background = null
+            return
+        }
+        wallpaper.visibility = View.VISIBLE
+        shade.visibility = View.VISIBLE
         val dark = palette.dark
-        val sunset = host.page == Page.HOME && prefs.get("wallpaper") == 0
-        val levels = when (host.page) {
-            Page.HOME -> if (sunset) listOf(28, 8, 9, 87) else listOf(145, 83, 97, 188)
-            Page.WALLPAPER -> listOf(85, 54, 42, 97)
+        val sunset = home && prefs.get("wallpaper") == 0
+        val levels = when {
+            home -> if (sunset) listOf(28, 8, 9, 87) else listOf(145, 83, 97, 188)
+            host.page == Page.WALLPAPER -> listOf(85, 54, 42, 97)
             else -> listOf(215, 197, 210, 244)
         }
         val base = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,

@@ -10,7 +10,7 @@ import java.util.Date
 
 private class Option(
     val title: String, val value: String, val icon: Symbol,
-    val chosen: Boolean = false, val tint: Int? = null, val action: () -> Unit
+    val chosen: Boolean = false, val tint: Int? = null, val toggle: Boolean = false, val action: () -> Unit
 )
 
 private fun DesktopUi.set(key: String, index: Int, option: Int = index) {
@@ -72,6 +72,15 @@ private fun DesktopUi.options(): List<Option> {
                 add(Option("本地图片", "", Symbol.PHOTO, wallpaper == CUSTOM) { host.setWallpaper(CUSTOM) })
             }
             add(Option("选择本地图片", "", Symbol.PLUS) { host.selectImage() })
+            fun state(on: Boolean) = if (on) "开启" else "关闭"
+            val homeIndex = size
+            add(Option("主页", state(prefs.wallpaperOnHome()), Symbol.HOME, toggle = true) {
+                set("wallpaperHome", if (prefs.wallpaperOnHome()) 0 else 1, homeIndex)
+            })
+            val backgroundIndex = size
+            add(Option("背景", state(prefs.wallpaperOnBackground()), Symbol.PHOTO, toggle = true) {
+                set("wallpaperBackground", if (prefs.wallpaperOnBackground()) 0 else 1, backgroundIndex)
+            })
         }
         else -> emptyList()
     }
@@ -83,7 +92,7 @@ internal fun DesktopUi.settings() {
     val (title, detail) = when (page) {
         Page.TIME -> "时间与日期" to "点按或按确定键切换"
         Page.NETWORK -> "网络设置" to ""
-        Page.WALLPAPER -> "背景壁纸" to "选择后立即应用到桌面"
+        Page.WALLPAPER -> "背景壁纸" to "选择壁纸并设置应用范围"
         Page.THEME -> "桌面主题" to "更改桌面配色与焦点颜色"
         else -> "桌面设置" to "岚境桌面"
     }
@@ -141,15 +150,25 @@ internal fun DesktopUi.settings() {
             if (page == Page.SETTINGS && i == 0) networkIcon = icon
         }
         row.text(option.title, 22f, if (page == Page.WALLPAPER) 104 else 76, 0, 226, rowHeight, bold = true)
-        val desc = row.text(option.value, 18f, 282, 0, formWidth - 347, rowHeight, muted, end)
+        val descWidth = if (option.toggle) formWidth - 372 else formWidth - 347
+        val desc = row.text(option.value, 18f, 282, 0, descWidth, rowHeight, muted, end)
         if (page == Page.SETTINGS && i == 0) networkText = desc
         val external = option.icon == Symbol.OPEN || page == Page.NETWORK || (page == Page.SETTINGS && i >= 4)
-        val arrow = when {
-            option.chosen -> Symbol.CHECK
-            external -> Symbol.OPEN
-            else -> Symbol.RIGHT
+        if (option.toggle) {
+            val on = option.value == "开启"
+            val track = row.place(frame(), formWidth - 78, rowHeight/2 - 15, 52, 30)
+            track.background = shape(if (on) palette.accent else 0x33ffffff, 15)
+            track.place(View(host).apply {
+                background = shape(if (on) palette.dark else 0xccffffff.toInt(), 11)
+            }, if (on) 26 else 4, 4, 22, 22)
+        } else {
+            val arrow = when {
+                option.chosen -> Symbol.CHECK
+                external -> Symbol.OPEN
+                else -> Symbol.RIGHT
+            }
+            row.symbol(arrow, formWidth - 45, rowHeight/2 - 11, 22, if (option.chosen) palette.accent else muted)
         }
-        row.symbol(arrow, formWidth - 45, rowHeight/2 - 11, 22, if (option.chosen) palette.accent else muted)
         register(row, key, press = option.action)
         routes(key) { code -> when (code) {
             LEFT -> host.back()
