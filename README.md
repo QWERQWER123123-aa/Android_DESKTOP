@@ -43,7 +43,8 @@
 ## 在 Android Studio 中构建
 
 1. 解压工程，打开包含 `settings.gradle.kts` 的 `Android_DESKTOP` 目录。安装 Android SDK Platform 37，按项目的 Gradle 配置使用 JDK 25。首次同步需要联网下载依赖。
-2. 选择 `app` 模块并运行，或在工程根目录执行 `gradlew.bat :app:assembleDebug`。可安装的调试包位于 `app/build/outputs/apk/debug/app-debug.apk`。
-3. 运行 `gradlew.bat :app:testDebugUnitTest :app:lintDebug` 检查模型与代码。连接测试机后，运行 `gradlew.bat :app:connectedDebugAndroidTest` 验证横屏、遥控器、触摸手势和桌面入口。
+2. 选择 `app` 模块并运行，或在工程根目录执行 `gradlew.bat :app:assembleDebug`。可直接安装的通用调试包位于 `app/build/outputs/apk/debug/app-universal-debug.apk`（同时会生成各 ABI 分包）。
+3. 生成发布包时，请在 Android Studio 的 **Build → Generate Signed App Bundle or APK** 中选择 release 并用自己的密钥签名，输出位于 `app/release/`。也可执行 `gradlew.bat :app:assembleRelease` 生成未签名的通用包 `app/build/outputs/apk/release/app-universal-release-unsigned.apk`。修改代码或构建配置后，请重新生成已签名的发布包，不要继续安装旧文件。
+4. 运行 `gradlew.bat :app:testDebugUnitTest :app:lintDebug` 检查模型与代码。连接测试机后，运行 `gradlew.bat :app:connectedDebugAndroidTest` 验证横屏、遥控器、触摸手势和桌面入口。
 
-交付的 APK 使用调试签名。正式分发时，请在 Android Studio 的 **Build → Generate Signed App Bundle or APK** 中用自己的密钥签署 APK。若签名不同，需先切回原系统桌面并卸载调试版，再安装正式版；卸载会清除已有设置。
+交付的 APK 使用调试签名。正式分发时请使用自己的签名密钥。若签名与已安装版本不同，需先切回原系统桌面并卸载旧版，再安装新版；卸载会清除已有设置。

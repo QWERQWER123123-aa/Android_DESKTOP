@@ -32,7 +32,10 @@ android {
         release {
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // Keep all packages in scope together. Optimizing only the libraries
+                // emitted a public class extending a package-private Kotlin class in
+                // another package, which crashed at launch with IllegalAccessError.
+                packageScope = setOf("**")
             }
         }
     }
